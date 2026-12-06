@@ -11,11 +11,15 @@ RAW, E = ROOT / "data" / "raw", ROOT / "data" / "external"
 RAW.mkdir(parents=True, exist_ok=True); E.mkdir(parents=True, exist_ok=True)
 rng = np.random.default_rng(0)
 
-cams = pd.DataFrame({"camera_id": [f"CAM{i:03d}" for i in range(100)],
-                     "name": [f"Fake camera {i}" for i in range(100)],
-                     "latitude": 13.75 + rng.normal(0, 0.05, 100),
-                     "longitude": 100.53 + rng.normal(0, 0.06, 100)})
-cams.to_csv(RAW / "cctv_info_FAKE.csv", index=False)
+if (RAW / "cctv_info.csv").exists():      # real camera list from the course Drive: fake counts, real places
+    cams = pd.read_csv(RAW / "cctv_info.csv")
+else:
+    cams = pd.DataFrame({"camera_id": [f"CAM{i:03d}" for i in range(100)],
+                         "location": [f"Fake camera {i}" for i in range(100)],
+                         "latitude": 13.75 + rng.normal(0, 0.05, 100),
+                         "longitude": 100.53 + rng.normal(0, 0.06, 100)})
+    cams.to_csv(RAW / "cctv_info_FAKE.csv", index=False)
+cams["camera_id"] = cams.camera_id.astype(str)
 
 kind = rng.integers(0, 3, 100); base = rng.gamma(3, 4, 100)
 rows = []

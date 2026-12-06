@@ -37,12 +37,14 @@ def load_cameras(frames: pd.DataFrame) -> pd.DataFrame:
     # the id column is the one whose values match the camera folder names best
     cams = set(frames.camera.astype(str))
     id_col = max(info.columns, key=lambda c: info[c].astype(str).isin(cams).mean())
-    name_col = next((cols[c] for c in cols if "name" in c and cols[c] != id_col), id_col)
     match = info[id_col].astype(str).isin(cams).mean()
-    print(f"cctv_info: id='{id_col}' name='{name_col}' lat='{lat}' lon='{lon}' match={match:.0%}")
+    print(f"cctv_info: id='{id_col}' lat='{lat}' lon='{lon}' match={match:.0%}")
     if match < 0.9:
         print("!! camera ids in cctv_info.csv do not match image folders well – check and fix the mapping")
-    out = pd.DataFrame({"camera": info[id_col].astype(str), "name": info[name_col].astype(str),
+    th = info[cols["location"]].astype(str) if "location" in cols else info[id_col].astype(str)
+    en = info[cols["location_en"]].astype(str) if "location_en" in cols else th
+    name = en.where(~en.str.contains("connect BMAcctv|nan", case=False), th)  # some English names are junk
+    out = pd.DataFrame({"camera": info[id_col].astype(str), "name": name, "name_th": th,
                         "lat": info[lat] if lat else np.nan, "lon": info[lon] if lon else np.nan})
     return out.drop_duplicates("camera")
 
