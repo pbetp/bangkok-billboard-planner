@@ -2,7 +2,7 @@
 
 Data source (picked automatically):
   REAL  data/processed/cameras.csv + data/processed/hourly_avg.csv   (made by the team)
-  MOCK  data/mock/cameras.csv      + data/mock/hourly_avg.csv        (made-up, from app/make_mock_data.py)
+  MOCK  "data/mock (kie only)/" cameras.csv + hourly_avg.csv       (made-up, from app/make_mock_data.py)
 The mock set is used until both real files exist. A banner shows which one is on screen.
 
 Optional real files – each section shows a "waiting for data" box until its file exists:
@@ -17,7 +17,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-P, MOCK, DOCS = ROOT / "data" / "processed", ROOT / "data" / "mock", ROOT / "docs"
+P, MOCK, DOCS = ROOT / "data" / "processed", ROOT / "data" / "mock (kie only)", ROOT / "docs"
 st.set_page_config(page_title="Bangkok Billboard Planner", page_icon="🪧", layout="wide")
 
 # People per vehicle – assumption, replace with a sourced number

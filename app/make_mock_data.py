@@ -1,12 +1,12 @@
 """Generate MOCK data for the dashboard (made-up cameras and counts – NOT the course data).
-Run:  python app/make_mock_data.py   ->  data/mock/cameras.csv, data/mock/hourly_avg.csv
+Run:  python app/make_mock_data.py   ->  "data/mock (kie only)/cameras.csv", "hourly_avg.csv"
 The dashboard uses these only while the real files in data/processed/ don't exist yet.
 """
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
-OUT = Path(__file__).resolve().parents[1] / "data" / "mock"
+OUT = Path(__file__).resolve().parents[1] / "data" / "mock (kie only)"
 OUT.mkdir(parents=True, exist_ok=True)
 rng = np.random.default_rng(2026)
 
