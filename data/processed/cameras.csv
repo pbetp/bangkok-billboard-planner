@@ -28,7 +28,7 @@ camera,name,lat,lon,name_th,direction
 595,"Ban Khaek Juncion (IsaraPhap Road, From PhoSamTon Intersection)",13.73075,100.49476,แยกบ้านแขก,"IsaraPhap Road, From PhoSamTon Intersection"
 1132,The flyover in front of Wat Suwan (From Charoen Nakhon South junction),13.72395,100.50916,สะพานลอยหน้าวัดสุวรรณ-ตรงข้ (รถมาจากแยกเจริญนครใต้),From Charoen Nakhon South junction
 1112,Sutthisan Intersection (From Ratchada-Sutthisan intersection),13.78924,100.56173,แยกสุทธิสาร(ถนนวิภาวดีรังสิ (รถมาจากแยกรัชดา---สุทธิสาร),From Ratchada-Sutthisan intersection
-572,Jor Por Ror Intersection (ช่วงทางขึ้นตลิ่งชัน),13.78583,100.46178,ทางคู่ขนานลอยฟ้า-บรมราชชนนี( (ช่วงทางขึ้นตลิ่งชัน),ช่วงทางขึ้นตลิ่งชัน
+572,Borommaratchachonnani elevated road (ช่วงทางขึ้นตลิ่งชัน),13.78583,100.46178,ทางคู่ขนานลอยฟ้า-บรมราชชนนี( (ช่วงทางขึ้นตลิ่งชัน),ช่วงทางขึ้นตลิ่งชัน
 125,Central barrier near the police box on Ratchadaphisek Road (From Sutthisan Intersection),13.80547,100.5751,แยกรัชดา-ลาดพร้าว-ด้านถนนลาด (รถมาจากแยกรัชโยธินมุ่งหน้า),From Sutthisan Intersection
 112,near the police box on Thiam Ruam Mit Road (From Thiam Ruam Mit Road),13.76947,100.5729,แยกเทียมร่วมมิตร(ถนนเทียมร่ (รถมุ่งหน้าไปแยกห้วยขวาง),From Thiam Ruam Mit Road
 1078,The flyover in front of Wat Suwan (From Khlong San Intersection),13.72394,100.50904,สะพานลอยหน้าวัดสุวรรณ-ตรงข้ (รถมาจากแยกคลองสาน-มุ่งหน้าไ),From Khlong San Intersection
@@ -38,7 +38,7 @@ camera,name,lat,lon,name_th,direction
 529,Henri Dunant Intersection (From Sala Daeng Intersection),13.78462,100.39461,จุดตัดถนนพุทธมณฑลสาย2-ฝั่งขา (ถนนพุทธมณฑลสาย-2-ขาเข้า),From Sala Daeng Intersection
 604,Silom-Naradhiwas Intersection (Towards Sathon-Naradhiwas Intersection),13.72629,100.52776,แยกสีลม-นราธิวาส (ท้ายรถมุ่งหน้าแยกศาลาแดง),Towards Sathon-Naradhiwas Intersection
 150,Footbridge near Samsenwittayalai School on Rama 6 Road (From Ari Samphan Intersection towards Pradiphat Intersection),13.78381,100.5346,สะพานลอยใกล้-โรงเรียนสามเสน (รถมาจากแยกอารีย์สัมพันธ์-มุ),From Ari Samphan Intersection towards Pradiphat Intersection
-432,Pathum Wan Intersection (From Ratchathewi Intersection),13.73258,100.52896,ทางแยกสามย่าน,From Ratchathewi Intersection
+432,Samyan Intersection (From Ratchathewi Intersection),13.73258,100.52896,ทางแยกสามย่าน,From Ratchathewi Intersection
 178,Footbridge in front of PHYATHAI HOSPITAL 2 on Phahon Yothin Road (From Saphan Khwai Intersection towards Victory Monument),13.76938,100.54086,สะพานลอยหน้า-โรงพยาบาลพญาไท (รถมาจากแยกสะพานควาย-มุ่งหน้),From Saphan Khwai Intersection towards Victory Monument
 371,Thewet Intersection (Towards Makkhawan Intersection),13.76951,100.50385,แยกเทเวศน์ (ถนนกรุงเกษม-รถฝั่งซ้ายมุ่งห),Towards Makkhawan Intersection
 1039,Near the police box on Rama 4 Road (Inbound) (From Silom-Naradhiwas Intersection towards Sathon-Naradhiwas Intersection),13.75485,100.50949,ใกล้สะพานนริศดำรัส-คลองมหาน (รถมุ่งหน้าไปแยกหลานหลวง),From Silom-Naradhiwas Intersection towards Sathon-Naradhiwas Intersection
@@ -54,7 +54,7 @@ camera,name,lat,lon,name_th,direction
 1804,On Nut Road (ท้ายรถมุ่งหน้าแยกสวนหลวง),13.71021,100.62955,ปากซอยอ่อนนุข-33 (ท้ายรถมุ่งหน้าแยกสวนหลวง),ท้ายรถมุ่งหน้าแยกสวนหลวง
 135,Footbridge in front of Toyota Sure on Ratchadaphisek Road (From Ratchayothin Intersection towards Ratchada-Lat Phrao Intersection),13.82394,100.57316,สะพานลอยหน้าโตโยต้าชัวร์-ถน (หน้ารถมาจากแยกรัชโยธิน-มุ่ง),From Ratchayothin Intersection towards Ratchada-Lat Phrao Intersection
 500,Pra Tu Num Intersection (Towards Ratchaprasong Intersection),13.75001,100.54103,ทางแยกมิตรสัมพันธ์ (รถมุ่งหน้าไปแยกราชประสงค์),Towards Ratchaprasong Intersection
-1188,Ratchathewi Intersection,13.78288,100.40926,จุดตัดถนนพุทธมณฑลสาย2-ฝั่งขา,
+1188,Phutthamonthon Sai 2 Road crossing,13.78288,100.40926,จุดตัดถนนพุทธมณฑลสาย2-ฝั่งขา,
 576,Bang Lamphu Intersection,13.76216,100.4983,แยกบางลำพู,
 228,In front of Klang Hospital on Luang Road (From Klang Hospital towards Worachak Intersection),13.74709,100.50944,หน้า-รพ.กลาง-ถนนหลวง (รถมาจากแยกโรงพยาบาลกลาง-มุ่),From Klang Hospital towards Worachak Intersection
 179,Footbridge in front of PHYATHAI HOSPITAL 2 on Phahon Yothin Road (From Victory Monument towards Saphan Khwai Intersection),13.76937,100.5407,สะพานลอยหน้า-โรงพยาบาลพญาไท (รถมาจากอนุสาวรีย์ชัยสมรภูม),From Victory Monument towards Saphan Khwai Intersection
@@ -69,7 +69,7 @@ camera,name,lat,lon,name_th,direction
 127,Near Soi Lat Phrao 30 on Lat Phrao Road (From Ratchada-Lat Phrao Intersection towards Ratchayothin Intersection),13.81001,100.57511,สะพานลอยซอยรัชดาภิเษก-30-ใกล้ (รถมาจากแยกรัชดา-ลาดพร้าว-มุ่),From Ratchada-Lat Phrao Intersection towards Ratchayothin Intersection
 277,Footbridge near Soi Rang Nam on Phayathai Road (From Victory Monument),13.76429,100.53867,ทางแยกอ.ชัยสมรภูมิ (รถมุ่งหน้าไปแยกพญาไท),From Victory Monument
 370,Thewet Intersection (Towards Pracha Kasem Intersection),13.76962,100.50368,แยกเทเวศน์ (แยกเทเวศน์-รถด้านซ้ายมุ่งหน),Towards Pracha Kasem Intersection
-619,Pathum Wan Intersection,13.73104,100.53356,ทางแยกอังรีดูนังค์,
+619,Henri Dunant Intersection,13.73104,100.53356,ทางแยกอังรีดูนังค์,
 1071,Central barrier near Soi Phahon Yothin 18 on Kamphaeng Phet Road (From Soi Phahon Yothin 18),13.79787,100.5512,แยกกำแพงเพชร-ด้านถนนพหลโยธิ (รถมาจากแยกลาดพร้าว),From Soi Phahon Yothin 18
 256,Footbridge near Soi Phetchaburi 27 on Phetchaburi Road (From Pratu Nam Intersection towards Intersection under Phetchaburi Expy),13.74953,100.54403,สะพานลอยใกล้ซอยเพชรบุรี-27-ถน (หน้ารถมาจากแยกประตูน้ำ-มุ่ง),From Pratu Nam Intersection towards Intersection under Phetchaburi Expy
 395,Sao Chingcha Intersection,13.7517,100.50174,แยกเสาชิงช้า,

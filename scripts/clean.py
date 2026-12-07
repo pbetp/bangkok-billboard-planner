@@ -31,6 +31,11 @@ EN_FIXES = [(r"^\d+/\d+\s+", ""),                                   # Google Tra
             (r"^from ", "From "),
             (r"\b(\w+) \1\b", r"\1"),                                # "Intersection Intersection"
             (r"\.$", "")]
+# English place names that contradict the Thai name AND the coordinates (checked on a map)
+PLACE_FIX = {1188: "Phutthamonthon Sai 2 Road crossing",           # EN said "Ratchathewi Intersection" (13 km away)
+             572: "Borommaratchachonnani elevated road",           # EN said "Jor Por Ror Intersection"
+             432: "Samyan Intersection",                           # EN said "Pathum Wan Intersection"
+             619: "Henri Dunant Intersection"}                     # EN said "Pathum Wan Intersection"
 
 
 def raw_file(name):
@@ -56,6 +61,9 @@ def tidy_th(s):
 def camera_name(r):
     """'<place> (<direction>)' in English; Thai where the English is junk; no direction if it only repeats the place."""
     place_en, dir_en = tidy_en(r.location_en), tidy_en(r.location_detail_en)
+    if dir_en == place_en:          # detail only repeats the (maybe wrong) place name -> no direction info
+        dir_en = ""
+    place_en = PLACE_FIX.get(int(r.camera_id), place_en)
     place_th, dir_th = tidy_th(r.location), tidy_th(r.location_detail)
     place = place_th if place_en.lower() in JUNK else place_en
     if dir_en.lower() not in JUNK and dir_en != place_en:
