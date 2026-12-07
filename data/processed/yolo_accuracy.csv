@@ -1,0 +1,16 @@
+group,class,images,manual,yolo,yolo_as_pct_of_manual,correction_factor,bias_per_image,mae_per_image
+all,car,22,97,100,103,0.97,0.14,1.5
+all,motorcycle,22,60,17,28,3.53,-1.95,2.05
+all,bus,22,9,7,78,1.29,-0.09,0.18
+all,truck,22,3,23,767,0.13,0.91,1.0
+all,all vehicles,22,169,147,87,1.15,-1.0,2.0
+day,car,12,59,61,103,0.97,0.17,1.0
+day,motorcycle,12,37,12,32,3.08,-2.08,2.08
+day,bus,12,3,3,100,1.0,0.0,0.17
+day,truck,12,2,11,550,0.18,0.75,0.92
+day,all vehicles,12,101,87,86,1.16,-1.17,1.83
+dark / rain,car,10,38,39,103,0.97,0.1,2.1
+dark / rain,motorcycle,10,23,5,22,4.6,-1.8,2.0
+dark / rain,bus,10,6,4,67,1.5,-0.2,0.2
+dark / rain,truck,10,1,12,1200,0.08,1.1,1.1
+dark / rain,all vehicles,10,68,60,88,1.13,-0.8,2.2
