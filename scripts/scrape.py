@@ -4,8 +4,14 @@ Sources:
  1. Open-Meteo historical weather API – hourly rain, temperature, cloud at every camera
  2. Open-Meteo air-quality API       – hourly PM2.5 at every camera
  3. OpenStreetMap Overpass API       – malls, offices, schools, food, BTS/MRT stations near each camera
- 4. Nager.Date public-holiday API    – Thai public holidays 2026
+ 4. Wikipedia (HTML table)          – Thai public holidays 2026 (Nager.Date has no Thai data)
+Every raw API response is saved in data/external/raw/ (proof of the scraping, and a cache:
+re-running reads the saved file instead of calling the API again; delete it to fetch fresh data).
 """
+import io
+import json
+import re
+import sys
 from pathlib import Path
 import time
 import numpy as np
@@ -14,7 +20,9 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 P, E = ROOT / "data" / "processed", ROOT / "data" / "external"
-E.mkdir(parents=True, exist_ok=True)
+RAW_E = E / "raw"
+RAW_E.mkdir(parents=True, exist_ok=True)
+sys.stdout.reconfigure(encoding="utf-8")
 START, END = "2026-08-25", "2026-08-31"
 RADIUS_M = 500
 UA = {"User-Agent": "2190513-student-project (Chulalongkorn)"}
@@ -32,14 +40,25 @@ def get(url, **kw):
     raise RuntimeError(url)
 
 
-def open_meteo(url, cams, hourly_vars, rename):
+def get_json(name, url, **kw):
+    """Call the API once and keep the raw response in data/external/raw/<name>.json."""
+    f = RAW_E / f"{name}.json"
+    if f.exists():
+        return json.loads(f.read_text(encoding="utf-8"))
+    data = get(url, **kw).json()
+    f.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    print("  saved", f.relative_to(ROOT))
+    return data
+
+
+def open_meteo(name, url, cams, hourly_vars, rename):
     out = []
     for i in range(0, len(cams), 50):  # several locations per request
         chunk = cams.iloc[i:i + 50]
-        r = get(url, params={"latitude": ",".join(chunk.lat.round(5).astype(str)),
+        r = get_json(f"{name}_{i // 50 + 1}", url, params={"latitude": ",".join(chunk.lat.round(5).astype(str)),
                              "longitude": ",".join(chunk.lon.round(5).astype(str)),
                              "start_date": START, "end_date": END,
-                             "hourly": ",".join(hourly_vars), "timezone": "Asia/Bangkok"}).json()
+                             "hourly": ",".join(hourly_vars), "timezone": "Asia/Bangkok"})
         r = r if isinstance(r, list) else [r]
         for cam, loc in zip(chunk.camera, r):
             d = pd.DataFrame(loc["hourly"]).rename(columns=rename)
@@ -49,14 +68,14 @@ def open_meteo(url, cams, hourly_vars, rename):
 
 
 def weather(cams):
-    d = open_meteo("https://archive-api.open-meteo.com/v1/archive", cams,
+    d = open_meteo("open_meteo_weather", "https://archive-api.open-meteo.com/v1/archive", cams,
                    ["precipitation", "temperature_2m", "cloud_cover"],
                    {"precipitation": "rain_mm", "temperature_2m": "temp_c", "cloud_cover": "cloud_pct"})
     d.to_csv(E / "weather_hourly.csv", index=False); print("weather:", d.shape)
 
 
 def air(cams):
-    d = open_meteo("https://air-quality-api.open-meteo.com/v1/air-quality", cams,
+    d = open_meteo("open_meteo_air", "https://air-quality-api.open-meteo.com/v1/air-quality", cams,
                    ["pm2_5"], {"pm2_5": "pm25"})
     d.to_csv(E / "air_hourly.csv", index=False); print("air:", d.shape)
 
@@ -79,16 +98,18 @@ def osm(cams):
       nwr["railway"="station"]["station"~"subway|light_rail|monorail"]({bbox});
       nwr["public_transport"="station"]["train"!="yes"]({bbox});
       nwr["highway"="bus_stop"]({bbox});
+      nwr["advertising"~"^(billboard|screen)$"]({bbox});
     );
     out center tags;"""
-    els = get("https://overpass-api.de/api/interpreter", params={"data": q}).json()["elements"]
+    els = get_json("osm_overpass", "https://overpass-api.de/api/interpreter", params={"data": q})["elements"]
     rows = []
     for e in els:
         t = e.get("tags", {})
         lat = e.get("lat", e.get("center", {}).get("lat")); lon = e.get("lon", e.get("center", {}).get("lon"))
         if lat is None:
             continue
-        if t.get("shop") in ("mall", "department_store"): k = "mall"
+        if t.get("advertising") in ("billboard", "screen"): k = "billboard"  # existing competition
+        elif t.get("shop") in ("mall", "department_store"): k = "mall"
         elif "office" in t or t.get("building") == "office": k = "office"
         elif t.get("amenity") in ("school", "university", "college"): k = "school"
         elif t.get("amenity") in ("restaurant", "cafe", "fast_food"): k = "food"
@@ -103,17 +124,35 @@ def osm(cams):
     for c in cams.itertuples():
         d = haversine(c.lat, c.lon, pois.lat.values, pois.lon.values)
         row = {"camera": c.camera}
-        for k in ["mall", "office", "school", "food", "station", "bus_stop"]:
+        for k in ["mall", "office", "school", "food", "station", "bus_stop", "billboard"]:
             row[f"n_{k}"] = int(((pois.kind == k).values & (d <= RADIUS_M)).sum())
         st = d[(pois.kind == "station").values]
         row["nearest_station_m"] = float(st.min()) if len(st) else np.nan
         ctx.append(row)
-    pd.DataFrame(ctx).to_csv(E / "camera_context.csv", index=False); print("camera context written")
+    cols = ["camera", "n_mall", "n_office", "n_school", "n_food", "n_station", "n_bus_stop",
+            "nearest_station_m", "n_billboard"]  # README contract order, then our extra column
+    pd.DataFrame(ctx)[cols].to_csv(E / "camera_context.csv", index=False); print("camera context written")
 
 
 def holidays():
-    d = pd.DataFrame(get("https://date.nager.at/api/v3/PublicHolidays/2026/TH").json())
-    d = d.rename(columns={"localName": "name_th", "name": "name"})[["date", "name", "name_th"]]
+    """Thai public holidays 2026, scraped from the HTML table on Wikipedia's 'Public holidays in Thailand'.
+    (Nager.Date, the first choice, has no data for Thailand: it answers 204 No Content.)
+    Only fixed-date holidays get a date; lunar ones ('Full moon, ...') change every year and are skipped."""
+    page = get_json("wikipedia_thai_holidays", "https://en.wikipedia.org/w/api.php",
+                    params={"action": "parse", "page": "Public holidays in Thailand", "prop": "text",
+                            "format": "json", "formatversion": 2})
+    table = pd.read_html(io.StringIO(page["parse"]["text"]))[0]  # first table = public holidays
+    rows = []
+    for r in table.itertuples(index=False):
+        m = re.fullmatch(r"(\d{1,2})(?:–(\d{1,2}))? ([A-Z][a-z]+)", str(r.Date).strip())  # "6 April", "13–15 April"
+        if not m:
+            continue
+        first, last, month = int(m.group(1)), int(m.group(2) or m.group(1)), m.group(3)
+        for day in range(first, last + 1):
+            rows.append({"date": pd.to_datetime(f"{day} {month} 2026", format="%d %B %Y").date(),
+                         "name": re.sub(r"\[\d+\]", "", r.Name).strip(),
+                         "name_th": str(r[2]).split(" (")[0]})
+    d = pd.DataFrame(rows).sort_values("date")
     d.to_csv(E / "holidays.csv", index=False); print("holidays:", len(d))
 
 
