@@ -1,0 +1,11 @@
+rule,frames,only_this_rule,pct
+read_error,0,0.0,0.0
+no_timestamp,0,0.0,0.0
+outside_hours,0,0.0,0.0
+duplicate,0,0.0,0.0
+dark,0,0.0,0.0
+flat,508,4.0,0.83
+blurry,619,115.0,1.01
+frozen,552,552.0,0.9
+removed (any rule),1175,,1.92
+usable,60144,,98.08
