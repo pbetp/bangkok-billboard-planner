@@ -483,6 +483,7 @@ st.html("""<style>
 .st-key-brand p { font-family: 'Times New Roman', serif; line-height: 1.3; margin: 0; }
 </style>""" % {"cur": [pg.title for pg in PAGES].index(nav.title)})
 with st.sidebar:
+    st.image(ROOT / "app" / "assets" / "chula_logo.webp", width="stretch")
     with st.container(key="brand"):
         st.markdown("<span style='font-size:1.35rem;font-weight:700'>Bangkok Billboard Planner</span><br>"
                     "<span style='font-size:0.95rem'>Group Doomsday · 2190513 Data Science<br>Chulalongkorn University</span>",
