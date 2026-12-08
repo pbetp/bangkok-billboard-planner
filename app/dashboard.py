@@ -332,10 +332,7 @@ def page_detail():
                           format_func=lambda x: f"#{int(s.loc[s.label == x, 'rank'].iat[0])}  {x}")
     r = s[s.label == choice].iloc[0]
     one = hourly[hourly.camera == r.camera]
-    th = r.name_th if isinstance(r.name_th, str) and r.name_th != r.label else ""
     st.markdown(f"### {r.label}")
-    if th:
-        st.caption(th)
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Weekday rank", f"#{r['rank']} of {len(s)}", border=True)
