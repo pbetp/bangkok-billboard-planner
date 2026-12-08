@@ -2,6 +2,8 @@
 
 2190513 Data Science (ICE) · Project 2026/1 · Bangkok CCTV Image Analysis
 
+**Live dashboard: https://bangkok-billboard-planner.streamlit.app**
+
 If we install digital billboards at some of the 100 BMA CCTV locations, where should they go, which hours (06:00–21:00) should be sold at a premium, and to which audience?
 
 Pipeline: raw CCTV frames → YOLO vehicle/person counts → cleaning → camera × hour table → + scraped context (weather, PM2.5, OSM places, transit, holidays) → exposure score, ranking, clustering, planner → Streamlit dashboard.
