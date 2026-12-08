@@ -20,14 +20,14 @@ Step 1 (YOLO counting) is done: `python scripts/yolo_count.py --run` on a local 
 ## Structure
 ```
 main.py                            # runs every step (python main.py <step>)
-scripts/yolo_count.py              # Person 1 – YOLO counts + image quality per frame (local GPU)
-notebooks/1_raw_yolo_count.ipynb   # Person 1 – same on Colab (fallback)
-scripts/manual_sample.py, yolo_accuracy.py  # Person 1 – YOLO vs hand counts (docs/yolo_accuracy.md)
-scripts/qa_images.py               # Person 2 – picture sheets for the cleaning thresholds (docs/qa/)
-scripts/clean.py                   # Person 2 – cleaning, camera-hour table, average over days
-scripts/scrape.py                  # Person 2 – external sources, see docs/sources.md
-scripts/analysis.py                # Person 3 – exposure score, ranking, stability, clusters, planner
-app/dashboard.py                   # Person 4 – Streamlit
+scripts/yolo_count.py              # YOLO counts + image quality per frame (local GPU)
+notebooks/1_raw_yolo_count.ipynb   # same on Colab (fallback)
+scripts/manual_sample.py, yolo_accuracy.py  # YOLO vs hand counts (docs/yolo_accuracy.md)
+scripts/qa_images.py               # picture sheets for the cleaning thresholds (docs/qa/)
+scripts/clean.py                   # cleaning, camera-hour table, average over days
+scripts/scrape.py                  # external sources, see docs/sources.md
+scripts/analysis.py                # exposure score, ranking, stability, clusters, planner
+app/dashboard.py                   # Streamlit
 data/raw/        data/external/        data/processed/        docs/
 ```
 
@@ -52,11 +52,8 @@ Also: `quality_report.csv` (frames removed per cleaning rule), `coverage.csv` (i
 
 **data/processed/scores.csv** (from 03): `camera, date, hour, is_weekend, exposure, ...`
 
-## Team: Doomsday
-- Person 1 – raw data (YOLO)
-- Person 2 – cleaning + web scraping
-- Person 3 – data analysis
-- Person 4 – dashboard + presentation
+## Team
+Group **Doomsday**. Who did what: [TASKS.md](TASKS.md).
 
 ## Gen-AI usage
 See `docs/AI_USAGE.md`.
