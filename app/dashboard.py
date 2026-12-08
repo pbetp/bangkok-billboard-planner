@@ -194,7 +194,7 @@ def page_where():
         is_we = day_picker("day_where")
     hours = c3.slider("Time of day", min_value=6, max_value=21, value=(6, 21), format="%02d:00", key="hours_where",
                       help="Drag both ends to pick the hours your ad runs. The cameras recorded 06:00–21:00 only.")
-    near = st.pills("Only sites near… (optional)", list(NEAR), selection_mode="multi", key="near_where")
+    near = st.pills("Site near", list(NEAR), selection_mode="multi", key="near_where")
 
     s = sites(is_we, hours)
     ok = np.logical_and.reduce([NEAR[k][0](s) for k in near]) if near else np.ones(len(s), bool)
@@ -243,7 +243,7 @@ def page_where():
                 ["pick", "label", "people", "best_hours", "main", "gmap"]], hide_index=True, width="stretch",
             height=min(38 + 35 * len(plan), 560),
             column_config={
-                "pick": st.column_config.NumberColumn("#", width="small"),
+                "pick": st.column_config.NumberColumn("#", width=40),
                 "label": st.column_config.TextColumn("Location", width="medium"),
                 "people": st.column_config.ProgressColumn("Est. people in view", format="%.0f", min_value=0,
                                                           max_value=float(s.people.max()), help=PEOPLE_HELP),
@@ -265,9 +265,10 @@ def prime_time_section(is_we):
     other = hourly[hourly.is_weekend != is_we].groupby("hour").exposure.mean()
     day = "weekend" if is_we else "weekday"
 
-    st.subheader(f"Prime time on a {day}: {', '.join(f'{h:02d}:00' for h in prime)}")
     wd, we = (other, city) if is_we else (city, other)
-    st.markdown(f"These hours have the most people in view, so they can be sold at a higher price. "
+    st.markdown(f"<span style='font-size:1.3rem;font-weight:700'>Busy hours ({day}): "
+                f"{', '.join(f'{h:02d}:00' for h in prime)}</span>", unsafe_allow_html=True)
+    st.markdown(f"These hours can be sold at a higher price. "
                 f"Weekends have **{1 - we.sum() / wd.sum():.0%} fewer** people in view than weekdays, "
                 f"mostly because the morning rush is much smaller "
                 f"(06:00–09:00: {1 - we.loc[6:9].sum() / wd.loc[6:9].sum():.0%} fewer).")
