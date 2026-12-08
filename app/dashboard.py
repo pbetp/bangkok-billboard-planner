@@ -321,7 +321,7 @@ def page_detail():
     m4.metric("Best for", FIT.get(r.fit, r.fit).split(" (")[0].capitalize(), border=True)
 
     left, right = st.columns(2, gap="medium")
-    with left:
+    with left.container(border=True, height="stretch"):
         st.markdown("**Est. people in view through the day**")
         wk = one.groupby(["is_weekend", "hour"]).exposure.mean().reset_index()
         wk["day"] = np.where(wk.is_weekend, "Weekend", "Weekday")
@@ -329,7 +329,7 @@ def page_detail():
                       labels={"exposure": "Est. people in view"}, hover_data={"exposure": ":.0f"})
         fig.update_traces(line_width=2.5, marker_size=7)
         st.plotly_chart(hour_axis(clean_fig(fig, 320)), width="stretch", config={"displayModeBar": False})
-    with right:
+    with right.container(border=True, height="stretch"):
         st.markdown("**Who is in view (weekday)**")
         wd = one[~one.is_weekend].melt(id_vars="hour", value_vars=[f"ppl_{k}" for k in GROUPS],
                                        var_name="group", value_name="people")
@@ -342,11 +342,11 @@ def page_detail():
 
     left, right = st.columns(2, gap="medium")
     img = ROOT / "data" / "samples" / f"{r.camera}.jpg"
-    with left:
+    with left.container(border=True, height="stretch"):
         st.markdown("**Camera view**")
         if img.exists():
             st.image(str(img), caption="Tue 25 Aug, about 10:00. Boxes show what was counted.", width="stretch")
-    with right:
+    with right.container(border=True, height="stretch"):
         st.markdown("**What is nearby (within 500 m)**")
         if pd.notna(r.get("n_mall")):
             st.markdown(f"- {int(r.n_mall)} shopping malls\n- {int(r.n_food)} restaurants and cafés\n"
