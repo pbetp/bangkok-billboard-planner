@@ -9,8 +9,8 @@
  frame_counts.csv   scripts/scrape.py       docs/insights.md       สไลด์, วิดีโอ
 ```
 
-**ไม่ต้องรอกัน:** คนที่ 2–4 เริ่มได้เลยด้วยข้อมูลปลอม (`python main.py fake`) ซึ่งหน้าตาเหมือนของจริงทุกคอลัมน์
-พอคนที่ 1 อัป `frame_counts.csv` ของจริงขึ้นมา ทุกคน `git pull` แล้วรัน `python main.py` ใหม่ ก็จะได้ผลจริงทันที
+**ข้อมูลจริงมาครบแล้ว:** `data/raw/frame_counts.csv` อยู่ใน repo แล้ว (ไม่ใช้ข้อมูลปลอมแล้ว)
+ทุกคน `git pull` แล้วรัน `python main.py` ก็จะได้ผลจริง
 
 ---
 
@@ -21,7 +21,7 @@ cd bangkok-billboard-planner
 python -m venv .venv
 # Windows: .venv\Scripts\activate     Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python main.py            # สร้างข้อมูลปลอม → clean → scrape → analysis
+python main.py            # clean → scrape → analysis (ข้อมูลจริง)
 python main.py dashboard  # เปิด dashboard ในเบราว์เซอร์
 ```
 

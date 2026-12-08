@@ -11,7 +11,7 @@ Pipeline: raw CCTV frames → YOLO vehicle/person counts → cleaning → camera
 ## Quick start
 ```bash
 pip install -r requirements.txt
-python main.py            # fake data (if no real data yet) -> clean -> scrape -> analysis
+python main.py            # clean -> scrape -> analysis (on the real data in data/raw/)
 python main.py dashboard  # open the Streamlit dashboard
 ```
 Step 1 (YOLO counting) is done: `python scripts/yolo_count.py --run` on a local GPU wrote `data/raw/frame_counts.csv`
@@ -28,7 +28,6 @@ scripts/clean.py                   # Person 2 – cleaning, camera-hour table, a
 scripts/scrape.py                  # Person 2 – external sources, see docs/sources.md
 scripts/analysis.py                # Person 3 – exposure score, ranking, stability, clusters, planner
 app/dashboard.py                   # Person 4 – Streamlit
-scripts/fake_data.py               # fake raw data so everyone can start now
 data/raw/        data/external/        data/processed/        docs/
 ```
 

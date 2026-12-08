@@ -1,0 +1,18 @@
+# Look of the dashboard (Streamlit reads this automatically, also on share.streamlit.io)
+[theme]
+base = "light"
+primaryColor = "#1E40AF"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
+showWidgetBorder = true
+font = "IBM Plex Sans Thai:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
+baseFontSize = 16
+headingFontSizes = ["2.1rem", "1.4rem", "1.15rem"]
+headingFontWeights = [700, 600, 600]
+metricValueFontSize = "1.8rem"
+baseRadius = "0.5rem"
+
+[client]
+toolbarMode = "minimal"
