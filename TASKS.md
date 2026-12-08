@@ -1,6 +1,6 @@
 # Who does what and how to start
 
-Deadline: **Thu 10 Dec 2026, before 23:59**. Team goal: finished by Thu 10, 18:00.
+
 
 ```
  Person 1           Person 2                Person 3               Person 4
@@ -9,30 +9,11 @@ Deadline: **Thu 10 Dec 2026, before 23:59**. Team goal: finished by Thu 10, 18:0
  frame_counts.csv   scripts/scrape.py       docs/insights.md       slides, video
 ```
 
-The real data is complete. `data/raw/frame_counts.csv` is in the repo, so there is no fake data any more:
-`git pull` and run `python main.py` to get the real results.
 
-## First time (everyone, once)
-```bash
-git clone https://github.com/pbetp/bangkok-billboard-planner.git
-cd bangkok-billboard-planner
-python -m venv .venv
-# Windows: .venv\Scripts\activate     Mac/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python main.py            # clean → scrape → analysis (real data)
-python main.py dashboard  # open the dashboard in the browser
-```
 
-## Every time you work
-```bash
-git pull                          # 1) always get your teammates' work first
-# 2) edit only your own files (see the table above) → no conflicts
-python main.py <your step>        # 3) test run
-git add .
-git commit -m "clean: add frozen-feed rule"
-git push                          # 4) upload
-```
-If the push fails because a teammate pushed first, run `git pull` and then `git push` again.
+
+
+
 
 ## Person 1: raw data (count vehicles in the images)
 - [ ] Tonight: open `notebooks/1_raw_yolo_count.ipynb` in Colab, set Runtime to T4 GPU and choose Run all (about 1–2 h)
