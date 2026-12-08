@@ -183,113 +183,67 @@ CENTER = {"lat": float(cams.lat.median()), "lon": float(cams.lon.median())}
 
 
 # ---------------------------------------------------------------- page 1: where
-REC, OWN = "Recommend for me", "Pick my own"
-
-
-def on_map_click():
-    """Remember the clicked site; in 'Pick my own' mode a grey point adds the site and a pink one removes it."""
-    pts = st.session_state.where_map.selection.points
-    if not pts:
-        st.session_state.where_hit = None
-        return
-    p = pts[-1]
-    cam = st.session_state.where_traces[p.get("curve_number", 0)][p["point_index"]]
-    st.session_state.where_hit = cam
-    if st.session_state.get("mode_where") == OWN:
-        mine = list(st.session_state.get("mine_where", []))
-        st.session_state.mine_where = [c for c in mine if c != cam] if cam in mine else mine + [cam]
-
-
 def page_where():
     st.title("Where should your billboards go?")
     st.markdown("We counted the cars, motorbikes, buses and people in **61,000 photos from 100 Bangkok traffic "
                 "cameras** (25–31 Aug 2026) and estimated how many people would see a billboard at each spot.")
-    st.session_state.mine_where = st.session_state.get("mine_where", [])   # keep your picks when you switch modes
-    own = st.session_state.get("mode_where") == OWN
     c1, c2, c3 = st.columns([1, 0.9, 2.4], vertical_alignment="bottom")
-    n = c1.segmented_control("Number of billboards", [3, 5, 10, 15], default=10, key="n_where", disabled=own) or 10
+    n = c1.segmented_control("Number of billboards", [3, 5, 10, 15], default=10, key="n_where") or 10
     with c2:
         is_we = day_picker("day_where")
     hours = c3.slider("Time of day", min_value=6, max_value=21, value=(6, 21), format="%02d:00", key="hours_where",
                       help="Drag both ends to pick the hours your ad runs. The cameras recorded 06:00–21:00 only.")
-    m1, m2 = st.columns([1, 3.3], vertical_alignment="bottom")
-    own = (m1.segmented_control("Sites", [REC, OWN], default=REC, key="mode_where") or REC) == OWN
-    names = cams.set_index("camera").label.to_dict()
-    near = []
-    if own:
-        m2.multiselect("Your sites", sorted(names, key=names.get), format_func=names.get, key="mine_where",
-                       placeholder="Search a place, or click grey points on the map")
-    else:
-        near = m2.pills("Only sites near… (optional)", list(NEAR), selection_mode="multi", key="near_where",
-                        help="From OpenStreetMap, within 500 m of the camera: " + "; ".join(
-                            f"{k.lower()}: {v[1]}" for k, v in NEAR.items()) + ". Pick several to need all of them.")
+    near = st.pills("Only sites near… (optional)", list(NEAR), selection_mode="multi", key="near_where",
+                    help="From OpenStreetMap, within 500 m of the camera: " + "; ".join(
+                        f"{k.lower()}: {v[1]}" for k, v in NEAR.items()) + ". Pick several to need all of them.")
 
     s = sites(is_we, hours)
+    ok = np.logical_and.reduce([NEAR[k][0](s) for k in near]) if near else np.ones(len(s), bool)
+    plan = pick(s[ok].reset_index(drop=True), n)
     day = "weekend" if is_we else "weekday"
     when = "all day (06:00–21:00)" if hours == (6, 21) else f"{hours[0]:02d}:00–{hours[1]:02d}:59"
-    ok = np.logical_and.reduce([NEAR[k][0](s) for k in near]) if near else np.ones(len(s), bool)
-    if own:
-        plan = s[s.camera.isin(st.session_state.mine_where)].reset_index(drop=True)
-        plan["pick"] = plan["rank"]
-        k = len(plan)
-        st.markdown((f"**Your {'site' if k == 1 else f'{k} sites'} on a {day}, {when}.** " if k else
-                     f"**Pick your own sites for a {day}, {when}.** ")
-                    + "The number on each site is its rank out of 100 at this time.")
-    else:
-        plan = pick(s[ok].reset_index(drop=True), n)
-        where = f", near {' + '.join(k if '/' in k else k.lower() for k in near)}" if near else ""
-        st.markdown(f"**Best sites on a {day}, {when}{where}.** "
-                    + (f"{ok.sum()} of 100 sites match. " if near else "")
-                    + "Drag the time slider to see how the ranking moves.")
-        if plan.empty:
-            st.info("No site matches all of these. Remove one of the *near* choices.", icon=":material/search_off:")
-            return
+    where = f", near {' + '.join(k if '/' in k else k.lower() for k in near)}" if near else ""
+    st.markdown(f"**Best sites on a {day}, {when}{where}.** "
+                + (f"{ok.sum()} of 100 sites match. " if near else "")
+                + "Drag the time slider to see how the ranking moves.")
+    if plan.empty:
+        st.info("No site matches all of these. Remove one of the *near* choices.", icon=":material/search_off:")
+        return
 
-    k1, k2, k3 = st.columns(3)                  # always drawn, so the map below doesn't jump when you add a site
-    these = {0: "your sites", 1: "this site"}.get(len(plan), f"these {len(plan)} sites")
-    k1.metric(f"Viewers {these} reach", f"{plan.people.sum() / s.people.sum():.0%}" if len(plan) else "–",
+    k1, k2, k3 = st.columns(3)
+    k1.metric(f"Viewers these {len(plan)} sites reach", f"{plan.people.sum() / s.people.sum():.0%}",
               help="Share of all people in view at the 100 cameras.", border=True)
-    k2.metric("Average people in view at a picked site", f"{plan.people.mean():.0f}" if len(plan) else "–",
+    k2.metric("Average people in view at a picked site", f"{plan.people.mean():.0f}",
               help=PEOPLE_HELP, border=True)
     top_fit = plan.fit.value_counts()
-    k3.metric(f"Sites best for {FIT[top_fit.index[0]].split(' (')[0]}" if len(plan) else "Best for",
-              f"{top_fit.iat[0]} of {len(plan)}" if len(plan) else "–",
+    k3.metric(f"Sites best for {FIT[top_fit.index[0]].split(' (')[0]}", f"{top_fit.iat[0]} of {len(plan)}",
               help="Based on who is in view at each site's best hours.", border=True)
 
     left, right = st.columns([0.85, 1.15], gap="medium")
     with left:
         fig = base_map(520)
         fig.add_trace(go.Scattermap(lat=s.lat, lon=s.lon, mode="markers", hovertext=s.label, hoverinfo="text",
-                                    marker=dict(size=9 if own else 7, color=GRAY, opacity=np.where(ok, 0.6, 0.15))))
+                                    marker=dict(size=7, color=GRAY, opacity=np.where(ok, 0.6, 0.15))))
         fig.add_trace(go.Scattermap(lat=plan.lat, lon=plan.lon, mode="markers+text",
                                     marker=dict(size=17, color=PINK), text=plan.pick.astype(str),
                                     textposition="top right", textfont=dict(size=15, color=PINK),
                                     hovertext=plan.pick.astype(str) + ". " + plan.label, hoverinfo="text"))
-        st.session_state.where_traces = [list(s.camera), list(plan.camera)]
-        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="where_map",
-                        on_select=on_map_click, selection_mode="points")
-        hit = s[s.camera == st.session_state.get("where_hit")]
-        if own:
-            st.caption("Pink = your sites (number = rank out of 100) · **click a grey point to add it, "
-                       "a pink one to remove it**")
-        else:
+        ev = st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="where_map",
+                             on_select="rerun", selection_mode="points")
+        hit = clicked(ev, [s, plan])
+        if hit is None:
             st.caption("Pink = recommended site (number = rank) · grey = other cameras"
                        + (" (faded = not near your choice)" if near else "")
                        + " · **click a point** to open it in Google Maps")
-        if not hit.empty:
-            map_links(hit.label.iat[0], hit.lat.iat[0], hit.lon.iat[0])
+        else:
+            map_links(hit.label, hit.lat, hit.lon)
     with right:
-        if plan.empty:
-            st.info("Click grey points on the map, or search for places above, to add your billboard sites.",
-                    icon=":material/add_location_alt:")
-            return
         st.dataframe(
             plan.assign(gmap=[gmaps(a, b) for a, b in zip(plan.lat, plan.lon)])[
                 ["pick", "label", "people", "best_hours", "main", "gmap"]], hide_index=True, width="stretch",
             height=min(38 + 35 * len(plan), 560),
             column_config={
-                "pick": st.column_config.NumberColumn("Rank" if own else "#", width="small",
-                                                      help="Rank out of 100 at this time." if own else None),
+                "pick": st.column_config.NumberColumn("#", width="small"),
                 "label": st.column_config.TextColumn("Location", width="medium"),
                 "people": st.column_config.ProgressColumn("People in view", format="%.0f", min_value=0,
                                                           max_value=float(s.people.max()), help=PEOPLE_HELP),
@@ -298,17 +252,8 @@ def page_where():
                 "gmap": st.column_config.LinkColumn("Map", display_text=":material/open_in_new:", width="small",
                                                     help="Open in Google Maps (new tab)"),
             })
-    if own:
-        d = np.hypot((plan.lat.to_numpy()[:, None] - plan.lat.to_numpy()) * 111,
-                     (plan.lon.to_numpy()[:, None] - plan.lon.to_numpy()) * 108)
-        close = int((d[np.triu_indices(len(plan), 1)] < MIN_KM).sum())
-        if close:
-            st.warning(f"{close} pair{'s' if close > 1 else ''} of your sites {'are' if close > 1 else 'is'} less "
-                       f"than {MIN_KM:g} km apart, so they may reach the same crowd.", icon=":material/warning:")
-        st.markdown(f"Numbers are for a typical {day}, {when}. See any site on **Location details**.")
-    else:
-        st.markdown(f"Picked sites are at least **{MIN_KM:g} km apart**, so two billboards don't reach the same "
-                    f"crowd. Numbers are for a typical {day}, {when}. See any site on **Location details**.")
+    st.markdown(f"Picked sites are at least **{MIN_KM:g} km apart**, so two billboards don't reach the same crowd. "
+                f"Numbers are for a typical {day}, {when}. See any site on **Location details**.")
 
 
 # ---------------------------------------------------------------- page 2: when
