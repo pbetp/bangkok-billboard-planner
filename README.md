@@ -30,7 +30,7 @@ app/dashboard.py                   # Streamlit
 data/raw/        data/external/        data/processed/        docs/
 ```
 
-## Data contracts (keep these column names!)
+## Data contracts 
 **data/raw/frame_counts.csv** (from scripts/yolo_count.py): `path, camera, file, timestamp, read_error, brightness, contrast, sharpness, ahash, h, w, n_person, n_bicycle, n_car, n_motorcycle, n_bus, n_truck, mean_conf` + added `n_pedestrian` (persons minus motorcycle/bicycle riders), `dhash` (256-bit image fingerprint)
 
 **data/processed/cameras.csv**: `camera, name, lat, lon` + added `name_th, direction`
