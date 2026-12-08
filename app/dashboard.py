@@ -188,7 +188,8 @@ def page_where():
     st.markdown("We counted the cars, motorbikes, buses and people in **61,000 photos from 100 Bangkok traffic "
                 "cameras** (25–31 Aug 2026) and estimated how many people would see a billboard at each spot.")
     c1, c2, c3 = st.columns([1, 0.9, 2.4], vertical_alignment="bottom")
-    n = c1.number_input("Number of billboards", min_value=1, max_value=100, value=10, step=1, key="n_where")
+    n = c1.number_input("Number of billboards", min_value=1, max_value=100, value=10, step=1, key="n_where",
+                        width=160)
     with c2:
         is_we = day_picker("day_where")
     hours = c3.slider("Time of day", min_value=6, max_value=21, value=(6, 21), format="%02d:00", key="hours_where",
