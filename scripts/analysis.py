@@ -1,7 +1,7 @@
 """Person 3 – Data science: exposure score, ranking, stability check, camera clusters, audience mix, rain effect, planner.
 Inputs : data/processed/hourly.csv, cameras.csv, data/external/*.csv
 Outputs: data/processed/scores.csv, cell_rank.csv, camera_summary.csv, stability.csv, rain_effect.csv,
-         planner_top.csv, docs/insights.md
+         planner_top.csv, docs/insights.md (starter draft when missing)
 """
 from pathlib import Path
 import numpy as np
@@ -17,6 +17,8 @@ P, E, DOCS = ROOT / "data" / "processed", ROOT / "data" / "external", ROOT / "do
 OCCUPANCY = {"car": 1.5, "motorcycle": 1.3, "bus": 25.0, "truck": 1.2, "person": 1.0}
 TRAIN_DAYS = ["2026-08-25", "2026-08-26", "2026-08-27"]   # Tue–Thu
 TEST_DAYS = ["2026-08-28", "2026-08-31"]                   # Fri, Mon
+MIN_USABLE_IMAGES = 3
+MIN_DAYS_BY_TYPE = {False: 3, True: 2}  # weekdays, weekend days
 
 
 def audience(row):
@@ -41,22 +43,39 @@ def main():
     # 2) join rain (per camera, per hour)
     w = E / "weather_hourly.csv"
     if w.exists():
-        wx = pd.read_csv(w, parse_dates=["time"]); wx["camera"] = wx.camera.astype(str)
-        wx["date"] = wx.time.dt.normalize(); wx["hour"] = wx.time.dt.hour
+        wx = pd.read_csv(w, parse_dates=["time"])
+        wx["camera"] = wx.camera.astype(str)
+        # Open-Meteo reports precipitation for the hour ending at each timestamp.
+        rain_hour_start = wx.time - pd.Timedelta(hours=1)
+        wx["date"] = rain_hour_start.dt.normalize()
+        wx["hour"] = rain_hour_start.dt.hour
         h = h.merge(wx[["camera", "date", "hour", "rain_mm"]], on=["camera", "date", "hour"], how="left")
     h.to_csv(P / "scores.csv", index=False)
 
     # 3) rank camera x hour cells, separately for weekday / weekend
-    cell = (h.groupby(["camera", "is_weekend", "hour"])
+    cell = (h.assign(meets_image_minimum=h.n_frames.ge(MIN_USABLE_IMAGES))
+              .groupby(["camera", "is_weekend", "hour"])
               .agg(exposure=("exposure", "mean"), car=("exp_car", "mean"), motorcycle=("exp_motorcycle", "mean"),
                    bus=("exp_bus", "mean"), truck=("exp_truck", "mean"), person=("exp_person", "mean"),
-                   days=("date", "nunique")).reset_index())
+                   days=("date", "nunique"), qualifying_days=("meets_image_minimum", "sum")).reset_index())
     tot = cell[["car", "motorcycle", "bus", "truck", "person"]].sum(axis=1).replace(0, np.nan)
     cell["moto_share"], cell["bus_share"] = cell.motorcycle / tot, cell.bus / tot
     cell["truck_share"], cell["person_share"] = cell.truck / tot, cell.person / tot
     cell["audience"] = cell.apply(audience, axis=1)
     cell["rank"] = cell.groupby("is_weekend").exposure.rank(ascending=False, method="first").astype(int)
     cell = cell.merge(cams, on="camera", how="left")
+
+    # Coverage is a display flag. The exposure average uses all observed days.
+    qualifying_days = cell.pop("qualifying_days")
+    cell["limited_data"] = qualifying_days.lt(cell.is_weekend.map(MIN_DAYS_BY_TYPE))
+    study_dates = pd.date_range(h.date.min(), h.date.max())
+    study_day_counts = pd.Series(study_dates.dayofweek >= 5).value_counts()
+    day_type = cell.is_weekend.map({False: "weekdays", True: "weekend days"})
+    reason = (
+        qualifying_days.astype(str) + " of " + cell.is_weekend.map(study_day_counts).astype(str)
+        + " " + day_type + f" had at least {MIN_USABLE_IMAGES} usable images for this hour."
+    )
+    cell["limited_data_reason"] = reason.where(cell.limited_data, "")
     cell.round(4).to_csv(P / "cell_rank.csv", index=False)
 
     # 4) stability: does a ranking built on Tue–Thu still hold on Fri & Mon?
@@ -94,7 +113,7 @@ def main():
     summ = summ.merge(cams, on="camera", how="left").sort_values("weekday_daily_exposure", ascending=False)
     summ.round(3).to_csv(P / "camera_summary.csv", index=False)
 
-    # 6) rain effect: exposure in rainy hours vs the same camera-hour when dry
+    # 6) compare exposure to the average for each camera, hour and day type
     rain_txt = "no weather data"
     if "rain_mm" in h:
         base = h.groupby(["camera", "hour", "is_weekend"]).exposure.transform("mean")
@@ -103,9 +122,14 @@ def main():
         re = h.groupby("rainy").rel.agg(["mean", "count"]).reset_index()
         re.round(3).to_csv(P / "rain_effect.csv", index=False)
         if re.rainy.any():
-            rain_txt = f"rainy hours (≥1 mm) show {(re.loc[re.rainy, 'mean'].iat[0] - 1) * 100:+.1f}% exposure vs normal ({int(re.loc[re.rainy, 'count'].iat[0])} camera-hours)"
+            rainy = re.loc[re.rainy].iloc[0]
+            change_pct = (rainy["mean"] - 1) * 100
+            rain_txt = (
+                f"hours with ≥1 mm averaged {change_pct:+.1f}% relative to the exposure average "
+                f"for their camera, hour and day type ({int(rainy['count']):,} camera-hours)"
+            )
 
-    # 7) planner: best N cameras for weekday, keep signs ≥ 1 km apart so audiences don't overlap
+    # 7) select high-scoring weekday sites with at least 1 km between them
     def plan(n=10, min_km=1.0):
         chosen = []
         for r in summ.dropna(subset=["lat", "lon"]).itertuples():
@@ -124,13 +148,19 @@ def main():
         "# Insights (auto-generated draft – rewrite in your own words)",
         f"- City-wide weekday peak hour: **{int(city[False].idxmax())}:00**; weekend peak: **{int(city[True].idxmax())}:00**." if True in city else "",
         f"- Best single weekday slot: **{best_cell['name']} at {int(best_cell.hour)}:00** ({best_cell.audience}).",
-        f"- 10 signs (≥1 km apart) cover **{share:.0%}** of total weekday exposure across 100 cameras.",
-        f"- Cameras form **{best}** time-profile groups: " + ", ".join(f"{k}: {v}" for k, v in summ.cluster_name.value_counts().items()) + ".",
+        f"- The {len(top)} selected sites account for **{share:.0%}** of the summed weekday exposure score.",
+        f"- KMeans found **{best}** groups. Camera profile labels: " + ", ".join(f"{k}: {v}" for k, v in summ.cluster_name.value_counts().items()) + ".",
         f"- Ranking stability (Tue–Thu → Fri/Mon): Spearman **{rho:.2f}**, top-10 camera overlap **{stab.top10_cameras_overlap.iat[0]:.0%}**.",
         f"- Rain: {rain_txt}.",
         "", "Assumptions: people per vehicle = " + ", ".join(f"{k} {v}" for k, v in OCCUPANCY.items()),
     ]
-    DOCS.mkdir(exist_ok=True); (DOCS / "insights.md").write_text("\n".join(l for l in lines if l) + "\n")
+    DOCS.mkdir(parents=True, exist_ok=True)
+    try:
+        with (DOCS / "insights.md").open("x", encoding="utf-8") as insights:
+            insights.write("\n".join(line for line in lines if line) + "\n")
+    except FileExistsError:
+        # Preserve the existing document, which may contain hand-written findings.
+        pass
     print("\n".join(lines)); print(stab)
 
 
