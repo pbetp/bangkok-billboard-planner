@@ -488,6 +488,7 @@ _logo = base64.b64encode((ROOT / "app" / "assets" / "chula_logo_small.png").read
 st.html(f"""<style>
 [data-testid="stSlider"] .e13xtgje3 {{ background: transparent url(data:image/png;base64,{_logo}) center / contain no-repeat !important;
   width: 22px !important; height: 33px !important; border-radius: 0 !important; box-shadow: none !important; }}
+[data-testid="stSlider"] [data-testid="stWidgetLabel"] {{ margin-bottom: 16px !important; }}  /* room for the taller handle */
 </style>""")
 with st.sidebar:
     _, mid, _ = st.columns([1, 2, 1])                     # logo centred at about half the sidebar width
