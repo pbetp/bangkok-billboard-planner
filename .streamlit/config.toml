@@ -1,18 +1,28 @@
-# Look of the dashboard (Streamlit reads this automatically, also on share.streamlit.io)
+# Look of the dashboard, modelled on the Chula registration site (www2.reg.chula.ac.th):
+# pale-pink left menu, white page, dark-grey text, Chula-pink buttons, serif headings.
+# Streamlit reads this automatically, also on share.streamlit.io.
 [theme]
 base = "light"
-primaryColor = "#1E40AF"
+primaryColor = "#C83E75"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F1F5F9"
-textColor = "#0F172A"
-borderColor = "#E2E8F0"
+secondaryBackgroundColor = "#F7F7F7"
+textColor = "#333333"
+borderColor = "#DDDDDD"
+linkColor = "#C83E75"
 showWidgetBorder = true
 font = "IBM Plex Sans Thai:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
+headingFont = "'Times New Roman', serif"
 baseFontSize = 16
-headingFontSizes = ["2.1rem", "1.4rem", "1.15rem"]
-headingFontWeights = [700, 600, 600]
+headingFontSizes = ["2.2rem", "1.45rem", "1.15rem"]
+headingFontWeights = [700, 700, 600]
 metricValueFontSize = "1.8rem"
-baseRadius = "0.5rem"
+baseRadius = "0.3rem"
+
+[theme.sidebar]
+backgroundColor = "#FFCCCC"
+secondaryBackgroundColor = "#FFE5E5"
+textColor = "#000000"
+borderColor = "#F0AFAF"
 
 [client]
 toolbarMode = "minimal"

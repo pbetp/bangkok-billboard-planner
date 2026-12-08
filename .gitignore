@@ -7,3 +7,5 @@ data/raw/*.jpg
 .DS_Store
 .streamlit/secrets.toml
 data/raw/*_FAKE.csv
+.claude/
+.agents/
