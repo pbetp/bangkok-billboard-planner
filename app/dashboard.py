@@ -1,6 +1,6 @@
 """Person 4 – Streamlit dashboard for advertisers.   Run:  streamlit run app/dashboard.py   (or: python main.py dashboard)
 
-Four pages, answer first:  Where to advertise · When to advertise · Location details · About the data
+Three pages, answer first:  Where to advertise · Location details · About the data
 Look (colours, font): .streamlit/config.toml
 
 Reads the team's real data (all in the repo):
@@ -207,6 +207,7 @@ def page_where():
                 + "Drag the time slider to see how the ranking moves.")
     if plan.empty:
         st.info("No site matches all of these. Remove one of the *near* choices.", icon=":material/search_off:")
+        prime_time_section(is_we)
         return
 
     k1, k2, k3 = st.columns(3)
@@ -253,19 +254,18 @@ def page_where():
             })
     st.markdown(f"Picked sites are at least **{MIN_KM:g} km apart**, so two billboards don't reach the same crowd. "
                 f"Numbers are for a typical {day}, {when}. See any site on **Location details**.")
+    prime_time_section(is_we)
 
 
-# ---------------------------------------------------------------- page 2: when
-def page_when():
-    st.title("When should you advertise?")
-    is_we = day_picker("day_when")
-    hd = hourly[hourly.is_weekend == is_we]
-    city = hd.groupby("hour").exposure.mean()
+# ---------------------------------------------------------------- shared sections
+def prime_time_section(is_we):
+    """City-wide hours with the most people in view (bottom of the Where page)."""
+    city = hourly[hourly.is_weekend == is_we].groupby("hour").exposure.mean()
     prime = sorted(city.nlargest(3).index)
     other = hourly[hourly.is_weekend != is_we].groupby("hour").exposure.mean()
     day = "weekend" if is_we else "weekday"
 
-    st.markdown(f"### Prime time on a {day}: {', '.join(f'{h:02d}:00' for h in prime)}")
+    st.subheader(f"Prime time on a {day}: {', '.join(f'{h:02d}:00' for h in prime)}")
     wd, we = (other, city) if is_we else (city, other)
     st.markdown(f"These hours have the most people in view, so they can be sold at a higher price. "
                 f"Weekends have **{1 - we.sum() / wd.sum():.0%} fewer** people in view than weekdays, "
@@ -279,29 +279,9 @@ def page_when():
                     config={"displayModeBar": False})
     st.caption("21:00 is based on one photo per camera per day, so treat it as a rough figure.")
 
-    st.subheader("Hour by hour across the city")
-    hour = st.slider("Time of day", min_value=6, max_value=21, value=prime[-1], format="%02d:00", key="hour_when",
-                     help="Pick one hour. The cameras recorded 06:00–21:00 only.")
-    now = hd[hd.hour == hour].sort_values("exposure", ascending=False)
-    left, right = st.columns([2, 1], gap="medium")
-    fig = px.scatter_map(now, lat="lat", lon="lon", size="exposure", color="exposure", size_max=30,
-                         color_continuous_scale=SEQ, range_color=(0, hd.exposure.quantile(0.98)), hover_name="label",
-                         hover_data={"exposure": ":.0f", "lat": False, "lon": False},
-                         labels={"exposure": "Est. people in view"}, zoom=11, center=CENTER, height=480,
-                         map_style="carto-positron")
-    fig.update_layout(margin=dict(l=0, r=0, t=0, b=0), coloraxis_colorbar=dict(title="People", thickness=12))
-    ev = left.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="when_map",
-                           on_select="rerun", selection_mode="points")
-    with right:
-        hit = clicked(ev, [now])
-        if hit is not None:
-            map_links(hit.label, hit.lat, hit.lon)
-            st.divider()
-        st.markdown(f"**Busiest sites at {hour:02d}:00**")
-        for i, r in enumerate(now.head(5).itertuples(), 1):
-            st.markdown(f"{i}. {r.label}  \n<span style='color:#777777'>{r.exposure:.0f} people in view</span>",
-                        unsafe_allow_html=True)
 
+def rain_section():
+    """Rain vs. audience (About the data page)."""
     st.subheader("Does rain change the audience?")
     rain = rain_bands()
     if rain is not None:
@@ -398,8 +378,8 @@ def page_about():
     st.dataframe(pd.DataFrame([
         ["Traffic camera photos (100 cameras, 61,319 photos)", "BMA traffic cameras",
          "Counting the people who would see a billboard (every page)"],
-        ["Hourly rain", "Open-Meteo weather API", "When to advertise → Does rain change the audience?"],
-        ["Hourly air quality (PM2.5)", "Open-Meteo air-quality API", "When to advertise → rain and air note"],
+        ["Hourly rain", "Open-Meteo weather API", "About the data → Does rain change the audience?"],
+        ["Hourly air quality (PM2.5)", "Open-Meteo air-quality API", "About the data → rain and air note"],
         ["Malls, offices, schools, restaurants, BTS/MRT within 500 m", "OpenStreetMap (Overpass API)",
          "Where to advertise → Only sites near… · Location details → What is nearby"],
         ["Thai public holidays", "Wikipedia (web scraping)", "Checking that the study week was a normal week"],
@@ -418,6 +398,8 @@ def page_about():
                 "- The score counts people in view at one moment, not how many pass in an hour.\n"
                 "- Buses count as 25 people each, so sites on bus routes score high.\n"
                 "- The AI misses many motorbikes in the small camera photos (see *Counting accuracy*).")
+
+    rain_section()
 
     with st.expander("Is the ranking reliable?"):
         stab = P / "stability.csv"
@@ -484,7 +466,6 @@ def air_median():
 
 PAGES = [
     st.Page(page_where, title="Where to advertise", icon=":material/map:", default=True),
-    st.Page(page_when, title="When to advertise", icon=":material/schedule:", url_path="when"),
     st.Page(page_detail, title="Location details", icon=":material/location_on:", url_path="location"),
     st.Page(page_about, title="About the data", icon=":material/info:", url_path="about"),
 ]
@@ -498,7 +479,6 @@ st.html("""<style>
 .st-key-mainnav a p, .st-key-mainnav a span { font-size: 1.08rem !important; font-weight: 600; color: #333333; }
 .st-key-mainnav .st-key-nav_%(cur)d a { background: #C83E75; border-color: #A8325F; }
 .st-key-mainnav .st-key-nav_%(cur)d a p, .st-key-mainnav .st-key-nav_%(cur)d a span { color: #FFFFFF !important; }
-.st-key-hour_when .e13xtgje5 { background: #E6E6E6 !important; }  /* one-hour slider: no fill from 06:00 */
 .st-key-brand p { font-family: 'Times New Roman', serif; line-height: 1.3; margin: 0; }
 </style>""" % {"cur": [pg.title for pg in PAGES].index(nav.title)})
 with st.sidebar:
