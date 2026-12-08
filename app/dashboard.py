@@ -188,14 +188,12 @@ def page_where():
     st.markdown("We counted the cars, motorbikes, buses and people in **61,000 photos from 100 Bangkok traffic "
                 "cameras** (25–31 Aug 2026) and estimated how many people would see a billboard at each spot.")
     c1, c2, c3 = st.columns([1, 0.9, 2.4], vertical_alignment="bottom")
-    n = c1.segmented_control("Number of billboards", [3, 5, 10, 15], default=10, key="n_where") or 10
+    n = c1.number_input("Number of billboards", min_value=1, max_value=100, value=10, step=1, key="n_where")
     with c2:
         is_we = day_picker("day_where")
     hours = c3.slider("Time of day", min_value=6, max_value=21, value=(6, 21), format="%02d:00", key="hours_where",
                       help="Drag both ends to pick the hours your ad runs. The cameras recorded 06:00–21:00 only.")
-    near = st.pills("Only sites near… (optional)", list(NEAR), selection_mode="multi", key="near_where",
-                    help="From OpenStreetMap, within 500 m of the camera: " + "; ".join(
-                        f"{k.lower()}: {v[1]}" for k, v in NEAR.items()) + ". Pick several to need all of them.")
+    near = st.pills("Only sites near… (optional)", list(NEAR), selection_mode="multi", key="near_where")
 
     s = sites(is_we, hours)
     ok = np.logical_and.reduce([NEAR[k][0](s) for k in near]) if near else np.ones(len(s), bool)
@@ -211,9 +209,9 @@ def page_where():
         return
 
     k1, k2, k3 = st.columns(3)
-    k1.metric(f"Viewers these {len(plan)} sites reach", f"{plan.people.sum() / s.people.sum():.0%}",
+    k1.metric("Coverage", f"{plan.people.sum() / s.people.sum():.0%}",
               help="Share of all people in view at the 100 cameras.", border=True)
-    k2.metric("Average people in view at a picked site", f"{plan.people.mean():.0f}",
+    k2.metric("Avg. est. people in view per site", f"{plan.people.mean():.0f}",
               help=PEOPLE_HELP, border=True)
     top_fit = plan.fit.value_counts()
     k3.metric(f"Sites best for {FIT[top_fit.index[0]].split(' (')[0]}", f"{top_fit.iat[0]} of {len(plan)}",
@@ -245,7 +243,7 @@ def page_where():
             column_config={
                 "pick": st.column_config.NumberColumn("#", width="small"),
                 "label": st.column_config.TextColumn("Location", width="medium"),
-                "people": st.column_config.ProgressColumn("People in view", format="%.0f", min_value=0,
+                "people": st.column_config.ProgressColumn("Est. people in view", format="%.0f", min_value=0,
                                                           max_value=float(s.people.max()), help=PEOPLE_HELP),
                 "best_hours": st.column_config.TextColumn("Best hours", help="The 3 busiest hours at this site."),
                 "main": st.column_config.TextColumn("Largest audience"),
@@ -275,20 +273,20 @@ def page_when():
     df = city.rename("people").reset_index()
     df["slot"] = np.where(df.hour.isin(prime), "Prime time", "Standard")
     fig = px.bar(df, x="hour", y="people", color="slot", color_discrete_map={"Prime time": PINK, "Standard": MUTED_BAR},
-                 hover_data={"people": ":.1f", "slot": False}, labels={"people": "People in view (average site)"})
+                 hover_data={"people": ":.1f", "slot": False}, labels={"people": "Est. people in view (average site)"})
     st.plotly_chart(hour_axis(clean_fig(fig, 340)).update_layout(bargap=0.2), width="stretch",
                     config={"displayModeBar": False})
     st.caption("21:00 is based on one photo per camera per day, so treat it as a rough figure.")
 
     st.subheader("Hour by hour across the city")
-    hour = st.select_slider("Time of day", options=list(range(6, 22)), value=prime[-1],
-                            format_func=lambda h: f"{h:02d}:00")
+    hour = st.slider("Time of day", min_value=6, max_value=21, value=prime[-1], format="%02d:00", key="hour_when",
+                     help="Pick one hour. The cameras recorded 06:00–21:00 only.")
     now = hd[hd.hour == hour].sort_values("exposure", ascending=False)
     left, right = st.columns([2, 1], gap="medium")
     fig = px.scatter_map(now, lat="lat", lon="lon", size="exposure", color="exposure", size_max=30,
                          color_continuous_scale=SEQ, range_color=(0, hd.exposure.quantile(0.98)), hover_name="label",
                          hover_data={"exposure": ":.0f", "lat": False, "lon": False},
-                         labels={"exposure": "People in view"}, zoom=11, center=CENTER, height=480,
+                         labels={"exposure": "Est. people in view"}, zoom=11, center=CENTER, height=480,
                          map_style="carto-positron")
     fig.update_layout(margin=dict(l=0, r=0, t=0, b=0), coloraxis_colorbar=dict(title="People", thickness=12))
     ev = left.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="when_map",
@@ -310,7 +308,7 @@ def page_when():
         fig = px.bar(rain, x="band", y="pct", text=rain.pct.map(lambda v: f"{v:.0f}%"),
                      color="band", color_discrete_sequence=[MUTED_BAR, "#E2729D", PINK],
                      hover_data={"hours": ":,", "band": False, "pct": False},
-                     labels={"pct": "People in view (dry hours = 100%)", "hours": "Camera-hours"})
+                     labels={"pct": "Est. people in view (dry hours = 100%)", "hours": "Camera-hours"})
         fig.add_hline(y=100, line_dash="dot", line_color=GRAY)
         fig.update_traces(textposition="outside", cliponaxis=False)
         fig = clean_fig(fig, 280).update_layout(showlegend=False, bargap=0.45)
@@ -336,17 +334,17 @@ def page_detail():
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Weekday rank", f"#{r['rank']} of {len(s)}", border=True)
-    m2.metric("People in view", f"{r.people:.0f}", help=PEOPLE_HELP, border=True)
+    m2.metric("Est. people in view", f"{r.people:.0f}", help=PEOPLE_HELP, border=True)
     m3.metric("Best hours", r.best_hours.replace("  ·  ", " · ") if isinstance(r.best_hours, str) else "–", border=True)
     m4.metric("Best for", FIT.get(r.fit, r.fit).split(" (")[0].capitalize(), border=True)
 
     left, right = st.columns(2, gap="medium")
     with left:
-        st.markdown("**People in view through the day**")
+        st.markdown("**Est. people in view through the day**")
         wk = one.groupby(["is_weekend", "hour"]).exposure.mean().reset_index()
         wk["day"] = np.where(wk.is_weekend, "Weekend", "Weekday")
         fig = px.line(wk, x="hour", y="exposure", color="day", markers=True, color_discrete_map=DAY_COLOR,
-                      labels={"exposure": "People in view"}, hover_data={"exposure": ":.0f"})
+                      labels={"exposure": "Est. people in view"}, hover_data={"exposure": ":.0f"})
         fig.update_traces(line_width=2.5, marker_size=7)
         st.plotly_chart(hour_axis(clean_fig(fig, 320)), width="stretch", config={"displayModeBar": False})
     with right:
@@ -356,7 +354,7 @@ def page_detail():
         wd["group"] = wd.group.str[4:].map(GROUPS)
         fig = px.bar(wd, x="hour", y="people", color="group", color_discrete_map=GROUP_COLOR,
                      category_orders={"group": list(GROUPS.values())}, hover_data={"people": ":.1f"},
-                     labels={"people": "People in view"})
+                     labels={"people": "Est. people in view"})
         st.plotly_chart(hour_axis(clean_fig(fig, 320)).update_layout(bargap=0.15), width="stretch",
                         config={"displayModeBar": False})
 
@@ -410,7 +408,7 @@ def page_about():
                        "Where you see it": st.column_config.TextColumn(width="large")})
 
     st.subheader("How we score a site")
-    st.markdown("**People in view** = car × 1.5 + motorbike × 1.3 + bus × 25 + van/truck × 1.2 + people on the street. "
+    st.markdown("**Est. people in view** = car × 1.5 + motorbike × 1.3 + bus × 25 + van/truck × 1.2 + people on the street. "
                 "The multipliers are average people per vehicle in Bangkok (Office of Transport and Traffic Policy "
                 "and Planning). We average each site over the week, separately for weekdays and weekends.")
 
@@ -499,6 +497,7 @@ st.html("""<style>
 .st-key-mainnav a p, .st-key-mainnav a span { font-size: 1.08rem !important; font-weight: 600; color: #333333; }
 .st-key-mainnav .st-key-nav_%(cur)d a { background: #C83E75; border-color: #A8325F; }
 .st-key-mainnav .st-key-nav_%(cur)d a p, .st-key-mainnav .st-key-nav_%(cur)d a span { color: #FFFFFF !important; }
+.st-key-hour_when .e13xtgje5 { background: #E6E6E6 !important; }  /* one-hour slider: no fill from 06:00 */
 .st-key-brand p { font-family: 'Times New Roman', serif; line-height: 1.3; margin: 0; }
 </style>""" % {"cur": [pg.title for pg in PAGES].index(nav.title)})
 with st.sidebar:
