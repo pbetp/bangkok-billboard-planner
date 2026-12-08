@@ -11,6 +11,7 @@ Reads the team's real data (all in the repo):
 The score formula, people per vehicle and audience rule are imported from scripts/analysis.py (person 3),
 so the numbers always match the team's analysis.
 """
+import base64
 import sys
 from pathlib import Path
 
@@ -482,6 +483,12 @@ st.html("""<style>
 .st-key-mainnav .st-key-nav_%(cur)d a p, .st-key-mainnav .st-key-nav_%(cur)d a span { color: #FFFFFF !important; }
 .st-key-brand p { font-family: 'Times New Roman', serif; line-height: 1.3; margin: 0; }
 </style>""" % {"cur": [pg.title for pg in PAGES].index(nav.title)})
+# Slider handles show the Chula logo instead of a pink dot (.e13xtgje3 = thumb class in Streamlit 1.67)
+_logo = base64.b64encode((ROOT / "app" / "assets" / "chula_logo_small.png").read_bytes()).decode()
+st.html(f"""<style>
+[data-testid="stSlider"] .e13xtgje3 {{ background: transparent url(data:image/png;base64,{_logo}) center / contain no-repeat !important;
+  width: 22px !important; height: 33px !important; border-radius: 0 !important; box-shadow: none !important; }}
+</style>""")
 with st.sidebar:
     _, mid, _ = st.columns([1, 2, 1])                     # logo centred at about half the sidebar width
     mid.image(ROOT / "app" / "assets" / "chula_logo.webp", width="stretch")
