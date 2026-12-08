@@ -6,7 +6,6 @@
 
 Pipeline: raw CCTV frames → YOLO vehicle/person counts → cleaning → camera × hour table → + scraped context (weather, PM2.5, OSM places, transit, holidays) → exposure score, ranking, clustering, planner → Streamlit dashboard.
 
-**เริ่มที่นี่ → [TASKS.md](TASKS.md)** (แบ่งงาน 4 คน + วิธี clone / pull / push)
 
 ## Quick start
 ```bash
