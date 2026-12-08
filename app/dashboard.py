@@ -398,6 +398,20 @@ def page_about():
       d [label="Score each site\\nand hour"]; f [label="This dashboard"];
       a->b->c->d->f; e->d }""")
 
+    st.subheader("Data we used")
+    st.dataframe(pd.DataFrame([
+        ["Traffic camera photos (100 cameras, 61,319 photos)", "BMA traffic cameras",
+         "Counting the people who would see a billboard (every page)"],
+        ["Hourly rain", "Open-Meteo weather API", "When to advertise → Does rain change the audience?"],
+        ["Hourly air quality (PM2.5)", "Open-Meteo air-quality API", "When to advertise → rain and air note"],
+        ["Malls, offices, schools, restaurants, BTS/MRT within 500 m", "OpenStreetMap (Overpass API)",
+         "Where to advertise → Only sites near… · Location details → What is nearby"],
+        ["Thai public holidays", "Wikipedia (web scraping)", "Checking that the study week was a normal week"],
+    ], columns=["Data", "Source", "Where you see it"]), hide_index=True, width="stretch",
+        column_config={"Data": st.column_config.TextColumn(width="medium"),
+                       "Source": st.column_config.TextColumn(width="small"),
+                       "Where you see it": st.column_config.TextColumn(width="large")})
+
     st.subheader("How we score a site")
     st.markdown("**People in view** = car × 1.5 + motorbike × 1.3 + bus × 25 + van/truck × 1.2 + people on the street. "
                 "The multipliers are average people per vehicle in Bangkok (Office of Transport and Traffic Policy "
@@ -493,7 +507,7 @@ st.html("""<style>
 with st.sidebar:
     with st.container(key="brand"):
         st.markdown("<span style='font-size:1.35rem;font-weight:700'>Bangkok Billboard Planner</span><br>"
-                    "<span style='font-size:0.95rem'>2190513 Data Science · Chulalongkorn University</span>",
+                    "<span style='font-size:0.95rem'>Group Doomsday · 2190513 Data Science<br>Chulalongkorn University</span>",
                     unsafe_allow_html=True)
     st.divider()
     with st.container(key="mainnav"):

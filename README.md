@@ -52,11 +52,11 @@ Also: `quality_report.csv` (frames removed per cleaning rule), `coverage.csv` (i
 
 **data/processed/scores.csv** (from 03): `camera, date, hour, is_weekend, exposure, ...`
 
-## Team
-1. … – raw data (YOLO)
-2. … – cleaning + web scraping
-3. … – data analysis
-4. … – dashboard + presentation
+## Team: Doomsday
+- Person 1 – raw data (YOLO)
+- Person 2 – cleaning + web scraping
+- Person 3 – data analysis
+- Person 4 – dashboard + presentation
 
 ## Gen-AI usage
 See `docs/AI_USAGE.md`.
